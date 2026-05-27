@@ -42,8 +42,9 @@ export function computeGPA(gradesArray) {
   if (!gradesArray || gradesArray.length === 0) return null;
   const valid = gradesArray.filter((g) => gradeToPoints(g.grade) != null);
   if (valid.length === 0) return null;
-  const total = valid.reduce((sum, g) => sum + gradeToPoints(g.grade), 0);
-  return total / valid.length;
+  const totalPoints = valid.reduce((sum, g) => sum + gradeToPoints(g.grade) * (g.credits ?? 3), 0);
+  const totalCredits = valid.reduce((sum, g) => sum + (g.credits ?? 3), 0);
+  return totalCredits > 0 ? totalPoints / totalCredits : null;
 }
 
 export function gradeColor(grade) {

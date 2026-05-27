@@ -19,9 +19,8 @@ const FACULTIES = [
 const MAX_CREDITS = 21;
 
 function conflictExists(unit, registeredUnits, allUnits) {
-  // Check if the unit's time slot clashes with any registered unit
-  const regDetails = registeredUnits
-    .map((code) => allUnits.find((u) => u.code === code))
+  const regDetails = (registeredUnits ?? [])
+    .map((code) => typeof code === 'string' ? allUnits?.find((u) => u.code === code) : code)
     .filter(Boolean);
 
   return regDetails.some(
@@ -332,7 +331,7 @@ export default function RegistrationPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {(registered ?? []).map((unit) => (
+{(registered ?? []).map((unit) => (
                 <UnitCard
                   key={unit.code ?? unit}
                   unit={
@@ -340,7 +339,7 @@ export default function RegistrationPage() {
                       ? unit
                       : units?.find((u) => u.code === unit) ?? { code: unit, name: unit }
                   }
-                  isRegistered
+                  isRegistered={true}
                   hasConflict={false}
                   onAdd={handleAdd}
                   onDrop={handleDrop}

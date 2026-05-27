@@ -30,7 +30,7 @@ function PaymentRow({ label, amount, paid }) {
   );
 }
 
-function MpesaModal({ balance, onClose, onConfirm }) {
+function MpesaModal({ balance, onClose, studentId, userUid }) {
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
@@ -45,8 +45,6 @@ function MpesaModal({ balance, onClose, onConfirm }) {
     setLoading(true);
 
     try {
-      // Get your mpesaSTKPush function URL from Firebase Console
-      // Functions → mpesaSTKPush → copy the trigger URL
       const functionUrl =
         "https://YOUR_REGION-YOUR_PROJECT_ID.cloudfunctions.net/mpesaSTKPush";
 
@@ -56,7 +54,7 @@ function MpesaModal({ balance, onClose, onConfirm }) {
         body: JSON.stringify({
           phone: phone,
           amount: balance,
-          studentId: profile?.studentId ?? user?.uid,
+          studentId: studentId ?? userUid,
         }),
       });
 
@@ -139,7 +137,7 @@ function MpesaModal({ balance, onClose, onConfirm }) {
 }
 
 export default function FeesPage() {
-  const { profile } = useAuth();
+  const { profile, user } = useAuth();
   const { data: fees, isLoading } = useFees();
   const [showMpesa, setShowMpesa] = useState(false);
 
@@ -310,6 +308,8 @@ export default function FeesPage() {
           balance={balance}
           onClose={() => setShowMpesa(false)}
           onConfirm={() => setShowMpesa(false)}
+          studentId={profile?.studentId}
+          userUid={user?.uid}
         />
       )}
     </div>

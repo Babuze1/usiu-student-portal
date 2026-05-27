@@ -6,8 +6,7 @@ import {
   useUpdateApplicationStatus,
   usePublishAnnouncement,
 } from "../../hooks/useAdmin";
-import { useGrades } from "../../hooks/useStudentData";
-// import { formatDate } from "../../utils/formatters";
+import { formatDate } from "../../utils/formatters";
 import Skeleton from "../../components/ui/Skeleton";
 
 const ROLES = ["student", "lecturer", "admin"];

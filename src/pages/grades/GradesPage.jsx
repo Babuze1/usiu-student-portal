@@ -65,7 +65,7 @@ function GPABar({ gpa }) {
 }
 
 export default function GradesPage() {
-  const { profile } = useAuth();
+  const { profile, user } = useAuth();
   const { data: grades, isLoading } = useGrades();
   const [activeSemester, setActiveSemester] = useState(null);
 

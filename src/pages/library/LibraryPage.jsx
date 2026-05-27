@@ -26,7 +26,7 @@ function useBorrowings() {
 
 const E_RESOURCES = [
   { name: "JSTOR",          url: "https://www.jstor.org",          desc: "Academic journals and books" },
-  { name: "EBSCOhost",      url: "https://www.ebsco.com",          desc: "Research databases" },
+  { name: "EBSCOhost",      url: "https://www.ebscohost.com",      desc: "Research databases" },
   { name: "ProQuest",       url: "https://www.proquest.com",       desc: "Dissertations and journals" },
   { name: "Google Scholar", url: "https://scholar.google.com",     desc: "Free academic search engine" },
   { name: "Emerald Insight", url: "https://www.emerald.com",       desc: "Business and management research" },
@@ -276,19 +276,19 @@ export default function LibraryPage() {
           E-resources & databases
         </h2>
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
-          {E_RESOURCES.map((res) => (
-  <div key={res.name}>
-    
-      href={res.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="border border-gray-200 rounded-xl p-3 hover:border-usiu-navy hover:bg-blue-50 transition block"
-    >
-      <p className="text-sm font-medium text-usiu-navy">{res.name}</p>
-      <p className="text-xs text-gray-400 mt-0.5">{res.desc}</p>
-    </a>
-  </div>
-))}
+{E_RESOURCES.map((res) => (
+            <div key={res.name}>
+              <a
+                href={res.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="border border-gray-200 rounded-xl p-3 hover:border-usiu-navy hover:bg-blue-50 transition block"
+              >
+                <p className="text-sm font-medium text-usiu-navy">{res.name}</p>
+                <p className="text-xs text-gray-400 mt-0.5">{res.desc}</p>
+              </a>
+            </div>
+          ))}
         </div>
         <p className="text-xs text-gray-400 mt-3">
           Use your USIU student email to log in to subscription databases.

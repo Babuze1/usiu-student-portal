@@ -69,8 +69,8 @@ export default function DashboardPage() {
   };
   const cgpa = grades?.length
     ? (
-        grades.reduce((sum, g) => sum + (gradePoints[g.grade] ?? 0), 0) /
-        grades.length
+        grades.reduce((sum, g) => sum + (gradePoints[g.grade] ?? 0) * (g.credits ?? 3), 0) /
+        grades.reduce((sum, g) => sum + (g.credits ?? 3), 0)
       ).toFixed(2)
     : null;
 

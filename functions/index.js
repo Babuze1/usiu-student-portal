@@ -5,6 +5,7 @@ const { defineSecret } = require("firebase-functions/params");
 const { initializeApp } = require("firebase-admin/app");
 const { getFirestore } = require("firebase-admin/firestore");
 const { getMessaging } = require("firebase-admin/messaging");
+const { getAuth } = require("firebase-admin/auth");
 const axios = require("axios");
 
 // Define secrets — Firebase injects these at runtime
@@ -560,3 +561,71 @@ This is an official USIU-Africa academic transcript.
     return res.status(500).json({ error: "Failed to generate transcript" });
   }
 });
+
+// ════════════════════════════════════════════════════════════════════════════
+// ADMIN FUNCTION — Create student/lecturer accounts
+// Allows admin to add new users via API call
+// ════════════════════════════════════════════════════════════════════════════
+exports.adminCreateUser = onRequest(
+  { cors: true, region: "us-central1" },
+  async (req, res) => {
+    // Only allow POST requests
+    if (req.method !== "POST") {
+      return res.status(405).json({ error: "Method not allowed" });
+    }
+
+    const { studentId, password, displayName, programme, yearOfStudy, role } = req.body;
+
+    // Validate required fields
+    if (!studentId || !password || !displayName || !role) {
+      return res.status(400).json({
+        error: "Missing required fields: studentId, password, displayName, role",
+      });
+    }
+
+    // Validate role
+    if (!["student", "lecturer"].includes(role)) {
+      return res.status(400).json({
+        error: "Invalid role. Must be 'student' or 'lecturer'",
+      });
+    }
+
+    try {
+      const auth = getAuth();
+      const db = getFirestore();
+
+      // Create Firebase Auth user
+      const userRecord = await auth.createUser({
+        email: `${studentId.toLowerCase()}@student.usiu.ac.ke`,
+        password: password,
+        displayName: displayName,
+      });
+
+      // Create Firestore user profile
+      await db.collection("users").doc(userRecord.uid).set({
+        uid: userRecord.uid,
+        email: userRecord.email,
+        displayName: displayName,
+        role: role,
+        studentId: role === "student" ? studentId : null,
+        staffId: role === "lecturer" ? studentId : null,
+        programme: programme || "BSc Computer Science",
+        yearOfStudy: yearOfStudy || 1,
+        createdAt: new Date(),
+      });
+
+      return res.json({
+        success: true,
+        uid: userRecord.uid,
+        email: userRecord.email,
+        message: `${role.charAt(0).toUpperCase() + role.slice(1)} created successfully`,
+      });
+    } catch (err) {
+      console.error("Create user error:", err);
+      return res.status(500).json({
+        error: "Failed to create user",
+        details: err.message,
+      });
+    }
+  },
+);

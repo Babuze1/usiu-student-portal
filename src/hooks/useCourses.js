@@ -70,7 +70,9 @@ export function useDropUnit() {
   return useMutation({
     mutationFn: async (unit) => {
       const ref = doc(db, "registrations", user.uid);
-      await updateDoc(ref, { units: arrayRemove(unit) });
+      await updateDoc(ref, { units: arrayRemove(unit) }).catch(async () => {
+        // Document doesn't exist — silently succeed
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["registeredUnits", user?.uid] });

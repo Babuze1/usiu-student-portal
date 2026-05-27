@@ -1,15 +1,19 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { sendMessage, sendMessageWithDocument } from "../services/geminiService";
 import { useAuth } from "../context/AuthContext";
 import { useGrades, useFees } from "./useStudentData";
 
 export function useGemini() {
-  const { profile }           = useAuth();
-  const { data: grades }      = useGrades();
-  const { data: fees }        = useFees();
+  const { profile } = useAuth();
+  const { data: grades } = useGrades();
+  const { data: fees } = useFees();
   const [messages, setMessages] = useState([]);
   const [isStreaming, setIsStreaming] = useState(false);
-  const [error, setError]     = useState(null);
+  const [error, setError] = useState(null);
+  const messagesRef = useRef(messages);
+
+  // Keep ref in sync with messages state
+  messagesRef.current = messages;
 
   const sendChat = useCallback(
     async (text, documentBase64 = null, mimeType = null) => {
@@ -19,7 +23,11 @@ export function useGemini() {
 
       // Add user message immediately
       const userMsg = { role: "user", text, id: Date.now() };
-      setMessages((prev) => [...prev, userMsg]);
+      setMessages((prev) => {
+        const updated = [...prev, userMsg];
+        messagesRef.current = updated;
+        return updated;
+      });
 
       // Add empty assistant message that will be streamed into
       const assistantId = Date.now() + 1;
@@ -35,7 +43,7 @@ export function useGemini() {
 
         if (documentBase64 && mimeType) {
           stream = await sendMessageWithDocument(
-            messages,
+            messagesRef.current,
             text,
             documentBase64,
             mimeType,
@@ -45,7 +53,7 @@ export function useGemini() {
           );
         } else {
           stream = await sendMessage(
-            messages,
+            messagesRef.current,
             text,
             profile,
             grades,
@@ -78,7 +86,7 @@ export function useGemini() {
         setIsStreaming(false);
       }
     },
-    [messages, isStreaming, profile, grades, fees]
+    [isStreaming, profile, grades, fees]
   );
 
   function clearChat() {

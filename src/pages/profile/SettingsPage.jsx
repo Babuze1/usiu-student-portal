@@ -219,12 +219,9 @@ export default function SettingsPage() {
           </div>
           <div className="flex justify-between">
             <span>Support</span>
-            <
-            href="mailto:ict@usiu.ac.ke"
-              className="text-usiu-navy hover:underline"
-            
+            <a href="mailto:ict@usiu.ac.ke" className="text-usiu-navy hover:underline">
               ict@usiu.ac.ke
-              </a>
+            </a>
           </div>
         </div>
       </div>
