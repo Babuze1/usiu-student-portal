@@ -21,6 +21,7 @@
   ],
   "hosting": {
     "public": "dist",
+    "appAssociation": "AUTO",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "rewrites": [
       {

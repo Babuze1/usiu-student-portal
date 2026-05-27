@@ -17,12 +17,25 @@ const MPESA_CALLBACK_URL = defineSecret("MPESA_CALLBACK_URL");
 
 initializeApp();
 
-const db = getFirestore();
-const messaging = getMessaging();
+let db, messaging;
+function getDb() {
+  if (!db) db = getFirestore();
+  return db;
+}
+function getMessagingClient() {
+  if (!messaging) {
+    try {
+      messaging = getMessaging();
+    } catch (e) {
+      console.error("Messaging initialization failed:", e.message);
+    }
+  }
+  return messaging;
+}
 
 // ── Helper: get FCM token for a student ──────────────────────────────────────
 async function getStudentToken(studentId) {
-  const snap = await db.collection("fcmTokens").doc(studentId).get();
+  const snap = await getDb().collection("fcmTokens").doc(studentId).get();
   if (!snap.exists) return null;
   return snap.data().token ?? null;
 }
@@ -32,8 +45,11 @@ async function sendToStudent(studentId, { title, body, link }) {
   const token = await getStudentToken(studentId);
   if (!token) return;
 
+  const msgClient = getMessagingClient();
+  if (!msgClient) return;
+
   try {
-    await messaging.send({
+    await msgClient.send({
       token,
       notification: { title, body },
       data: { link: link ?? "/dashboard" },
@@ -56,7 +72,7 @@ async function sendToStudent(studentId, { title, body, link }) {
       err.code === "messaging/invalid-registration-token" ||
       err.code === "messaging/registration-token-not-registered"
     ) {
-      await db.collection("fcmTokens").doc(studentId).delete();
+      await getDb().collection("fcmTokens").doc(studentId).delete();
     }
     console.error(`Failed to send to ${studentId}:`, err.message);
   }
@@ -64,7 +80,7 @@ async function sendToStudent(studentId, { title, body, link }) {
 
 // ── Helper: broadcast to all students ────────────────────────────────────────
 async function broadcastToAllStudents({ title, body, link }) {
-  const snap = await db.collection("fcmTokens").get();
+  const snap = await getDb().collection("fcmTokens").get();
   const sends = snap.docs.map((doc) =>
     sendToStudent(doc.id, { title, body, link }),
   );
@@ -210,9 +226,9 @@ exports.sendDeadlineReminders = onSchedule(
 
   const { Timestamp } = require("firebase-admin/firestore");
 
-  // Find all deadlines due within the next 7 days
-  const snap = await db
-    .collection("deadlines")
+// Find all deadlines due within the next 7 days
+   const snap = await getDb()
+     .collection("deadlines")
     .where("dueDate", ">=", Timestamp.fromDate(now))
     .where("dueDate", "<=", Timestamp.fromDate(inSevenDays))
     .get();
@@ -262,11 +278,11 @@ exports.sendFeeReminders = onSchedule(
     const endOfDay = new Date(targetDate);
     endOfDay.setHours(23, 59, 59, 999);
 
-    const snap = await db
-      .collection("fees")
-      .where("dueDate", ">=", Timestamp.fromDate(startOfDay))
-      .where("dueDate", "<=", Timestamp.fromDate(endOfDay))
-      .get();
+const snap = await getDb()
+       .collection("fees")
+       .where("dueDate", ">=", Timestamp.fromDate(startOfDay))
+       .where("dueDate", "<=", Timestamp.fromDate(endOfDay))
+       .get();
 
     for (const doc of snap.docs) {
       const fee = doc.data();
@@ -430,7 +446,7 @@ exports.mpesaCallback = onRequest(
       const { Timestamp, FieldValue } = require("firebase-admin/firestore");
 
       // Update the student's fee record in Firestore
-      const feesSnap = await db
+      const feesSnap = await getDb()
         .collection("fees")
         .where("studentId", "==", studentId)
         .get();
@@ -468,7 +484,7 @@ exports.generateTranscript = onRequest(
 
   try {
     // Fetch student profile
-    const userDoc = await db.collection("users").doc(studentId).get();
+    const userDoc = await getDb().collection("users").doc(studentId).get();
     if (!userDoc.exists) {
       return res.status(404).json({ error: "Student not found" });
     }
@@ -476,7 +492,7 @@ exports.generateTranscript = onRequest(
     const profile = userDoc.data();
 
     // Fetch grades
-    const gradesSnap = await db
+    const gradesSnap = await getDb()
       .collection("grades")
       .where("studentId", "==", studentId)
       .get();
@@ -592,7 +608,6 @@ exports.adminCreateUser = onRequest(
 
     try {
       const auth = getAuth();
-      const db = getFirestore();
 
       // Create Firebase Auth user
       const userRecord = await auth.createUser({
@@ -602,7 +617,7 @@ exports.adminCreateUser = onRequest(
       });
 
       // Create Firestore user profile
-      await db.collection("users").doc(userRecord.uid).set({
+      await getDb().collection("users").doc(userRecord.uid).set({
         uid: userRecord.uid,
         email: userRecord.email,
         displayName: displayName,
