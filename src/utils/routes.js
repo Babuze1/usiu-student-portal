@@ -1,0 +1,16 @@
+export const ROUTES = {
+  LOGIN: "/login",
+  DASHBOARD: "/dashboard",
+  GRADES: "/grades",
+  FEES: "/fees",
+  TIMETABLE: "/timetable",
+  REGISTRATION: "/registration",
+  ASSISTANT: "/assistant",
+  LIBRARY: "/library",
+  SERVICES: "/services",
+  EVENTS: "/events",
+  PROFILE: "/profile",
+  SETTINGS: "/settings",
+  ADMIN: "/admin",
+  UNAUTHORIZED: "/unauthorized",
+};
