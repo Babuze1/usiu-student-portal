@@ -16,7 +16,7 @@ export default function LoginPage() {
     try {
       await signInWithGoogle();
       navigate("/dashboard");
-    } catch (err) {
+    } catch {
       setError(
         "Google sign-in failed. Make sure you use your @usiu.ac.ke account.",
       );
@@ -32,7 +32,7 @@ export default function LoginPage() {
     try {
       await signInWithStudentId(studentId, password);
       navigate("/dashboard");
-    } catch (err) {
+    } catch {
       setError(
         "Invalid student ID or password. Try again or reset your password.",
       );

@@ -5,15 +5,15 @@
 importScripts("https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js");
 importScripts("https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging-compat.js");
 
-// Your Firebase config — hardcoded here because service workers
-// cannot read Vite environment variables
+// Firebase config is injected via vite-plugin-pwa during build
+// This file works in conjunction with vite.config.js PWA configuration
 firebase.initializeApp({
-  apiKey:            "PASTE_YOUR_VITE_FIREBASE_API_KEY_HERE",
-  authDomain:        "PASTE_YOUR_VITE_FIREBASE_AUTH_DOMAIN_HERE",
-  projectId:         "PASTE_YOUR_VITE_FIREBASE_PROJECT_ID_HERE",
-  storageBucket:     "PASTE_YOUR_VITE_FIREBASE_STORAGE_BUCKET_HERE",
-  messagingSenderId: "PASTE_YOUR_VITE_FIREBASE_MESSAGING_SENDER_ID_HERE",
-  appId:             "PASTE_YOUR_VITE_FIREBASE_APP_ID_HERE",
+  apiKey:            self.FIREBASE_CONFIG?.apiKey || "YOUR_API_KEY",
+  authDomain:        self.FIREBASE_CONFIG?.authDomain || "YOUR_PROJECT.firebaseapp.com",
+  projectId:         self.FIREBASE_CONFIG?.projectId || "YOUR_PROJECT_ID",
+  storageBucket:     self.FIREBASE_CONFIG?.storageBucket || "YOUR_PROJECT.firebasestorage.app",
+  messagingSenderId: self.FIREBASE_CONFIG?.messagingSenderId || "YOUR_SENDER_ID",
+  appId:             self.FIREBASE_CONFIG?.appId || "YOUR_APP_ID",
 });
 
 const messaging = firebase.messaging();

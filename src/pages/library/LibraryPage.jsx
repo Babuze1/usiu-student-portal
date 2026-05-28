@@ -140,18 +140,20 @@ Format it exactly as a ${style} reference. Only output the citation, nothing els
   );
 }
 
+function isOverdueItem(borrowing) {
+  const now = Date.now();
+  const dueDate = borrowing?.dueDate;
+  if (!dueDate) return false;
+  const ms = dueDate.toMillis ? dueDate.toMillis() : dueDate;
+  return ms < now;
+}
+
 export default function LibraryPage() {
   const { data: borrowings, isLoading } = useBorrowings();
-  const [search, setSearch]             = useState("");
+  const [search, setSearch] = useState("");
 
   const active   = (borrowings ?? []).filter((b) => !b.returned);
   const returned = (borrowings ?? []).filter((b) => b.returned);
-
-  const isOverdue = (b) => {
-    if (!b.dueDate || b.returned) return false;
-    const ms = b.dueDate.toMillis ? b.dueDate.toMillis() : b.dueDate;
-    return ms < Date.now();
-  };
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -222,7 +224,7 @@ export default function LibraryPage() {
                       </p>
                       <p className="text-xs text-gray-400 mt-0.5">{b.author}</p>
                     </div>
-                    {isOverdue(b) && (
+                    {isOverdueItem(b) && (
                       <span className="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-full flex-shrink-0">
                         Overdue
                       </span>
@@ -230,7 +232,7 @@ export default function LibraryPage() {
                   </div>
                   <div className="flex gap-3 mt-1.5 text-xs text-gray-400">
                     <span>Borrowed: {formatDate(b.borrowedOn)}</span>
-                    <span className={isOverdue(b) ? "text-red-500 font-medium" : ""}>
+                    <span className={isOverdueItem(b) ? "text-red-500 font-medium" : ""}>
                       Due: {formatDate(b.dueDate)}
                     </span>
                   </div>
@@ -276,7 +278,7 @@ export default function LibraryPage() {
           E-resources & databases
         </h2>
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
-{E_RESOURCES.map((res) => (
+          {E_RESOURCES.map((res) => (
             <div key={res.name}>
               <a
                 href={res.url}

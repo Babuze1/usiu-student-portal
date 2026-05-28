@@ -46,6 +46,7 @@ function MpesaModal({ balance, onClose, studentId, userUid }) {
 
     try {
       const functionUrl =
+        import.meta.env.VITE_MPESA_STKPUSH_URL ??
         "https://YOUR_REGION-YOUR_PROJECT_ID.cloudfunctions.net/mpesaSTKPush";
 
       const res = await fetch(functionUrl, {

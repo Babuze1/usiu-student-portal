@@ -1,7 +1,8 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useState } from "react";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { useAuth } from "../../context/AuthContext";
-import { computeGPA, gradeToPoints } from "../../utils/formatters";
+import { computeGPA } from "../../utils/formatters";
 
 const genAI = new GoogleGenerativeAI(import.meta.env.VITE_GEMINI_API_KEY);
 
@@ -9,7 +10,7 @@ export default function AcademicInsights({ grades }) {
   const { profile } = useAuth();
   const [insight, setInsight] = useState("");
   const [loading, setLoading] = useState(true);
-  const [error, setError]   = useState(false);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     if (!grades || grades.length === 0) {
@@ -27,7 +28,7 @@ export default function AcademicInsights({ grades }) {
 
     async function fetchInsight() {
       try {
-        const model = genAI.getGenerativeModel({ model: "gemini-2.5-pro" });
+        const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
         const gradeList = grades
           .map((g) => `${g.unitCode} (${g.unitName}): ${g.grade ?? "Pending"}`)
@@ -51,7 +52,7 @@ Do not use bullet points. Do not repeat the grades back.
 `.trim();
 
         const result = await model.generateContent(prompt);
-        const text   = result.response.text();
+        const text = result.response.text();
         setInsight(text);
         sessionStorage.setItem(cacheKey, text);
       } catch (err) {

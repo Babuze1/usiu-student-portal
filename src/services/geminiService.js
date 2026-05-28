@@ -35,7 +35,7 @@ Rules:
 }
 
 export async function sendMessage(history, newMessage, profile, grades, fees) {
-  const model = genAI.getGenerativeModel({ model: "gemini-2.5-pro" });
+  const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
   const systemPrompt = buildSystemPrompt(profile, grades, fees);
 
@@ -70,7 +70,7 @@ export async function sendMessageWithDocument(
   grades,
   fees
 ) {
-  const model = genAI.getGenerativeModel({ model: "gemini-2.5-pro" });
+  const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
   const systemPrompt = buildSystemPrompt(profile, grades, fees);
 
   const chat = model.startChat({

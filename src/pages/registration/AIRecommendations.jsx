@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useState } from "react";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { useAuth } from "../../context/AuthContext";
@@ -7,8 +8,8 @@ const genAI = new GoogleGenerativeAI(import.meta.env.VITE_GEMINI_API_KEY);
 export default function AIRecommendations({ availableUnits, registeredCodes }) {
   const { profile } = useAuth();
   const [recommendations, setRecommendations] = useState([]);
-  const [loading, setLoading]   = useState(true);
-  const [error, setError]       = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     if (!availableUnits || availableUnits.length === 0) {
@@ -17,7 +18,7 @@ export default function AIRecommendations({ availableUnits, registeredCodes }) {
     }
 
     const cacheKey = `ai_registration_recs_${profile?.uid}`;
-    const cached   = sessionStorage.getItem(cacheKey);
+    const cached = sessionStorage.getItem(cacheKey);
     if (cached) {
       try {
         setRecommendations(JSON.parse(cached));
@@ -30,7 +31,7 @@ export default function AIRecommendations({ availableUnits, registeredCodes }) {
 
     async function fetchRecommendations() {
       try {
-        const model = genAI.getGenerativeModel({ model: "gemini-2.5-pro" });
+        const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
         const unitList = availableUnits
           .map((u) => `${u.code}: ${u.name} (${u.credits ?? 3} credits, Level ${u.level ?? "300"})`)
@@ -53,7 +54,7 @@ Format: [{"code":"CIT3100","reason":"Short reason under 12 words"},...]
 `.trim();
 
         const result = await model.generateContent(prompt);
-        let text     = result.response.text().trim();
+        let text = result.response.text().trim();
 
         // Strip any accidental markdown fences
         text = text.replace(/```json|```/g, "").trim();

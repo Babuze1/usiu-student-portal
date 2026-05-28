@@ -36,12 +36,11 @@ function StatusBadge({ status }) {
 
 // ── Letter Request Form ────────────────────────────────────────────────────────
 function LetterRequestForm({ onClose, onSubmit }) {
-  const { profile }                    = useAuth();
+  const { profile } = useAuth();
   const { sendChat, messages, isStreaming } = useGemini();
-  const [letterType, setLetterType]    = useState("introduction");
-  const [purpose, setPurpose]          = useState("");
-  const [draftedLetter, setDraftedLetter] = useState("");
-  const [step, setStep]                = useState("form"); // form | draft | submitted
+  const [letterType, setLetterType] = useState("introduction");
+  const [purpose, setPurpose] = useState("");
+  const [step, setStep] = useState("form"); // form | draft | submitted
 
   async function handleDraft() {
     if (!purpose.trim()) return;
@@ -151,14 +150,12 @@ Write a professional, concise letter addressed to "To Whom It May Concern". Use 
             <p className="text-xs font-medium text-gray-500 mb-2 flex items-center gap-1">
               <span>✨</span> AI draft — review and edit before submitting
             </p>
-            <textarea
-              value={lastAiMessage?.text ?? ""}
-              onChange={(e) => {
-                // Allow editing — not wired to state for brevity
-              }}
-              rows={10}
-              className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-700 outline-none focus:border-usiu-navy resize-none font-mono leading-relaxed"
-            />
+<textarea
+             value={lastAiMessage?.text ?? ""}
+             onChange={() => {}}
+             rows={10}
+             className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-700 outline-none focus:border-usiu-navy resize-none font-mono leading-relaxed"
+           />
           </div>
           <div className="flex gap-3">
             <button
@@ -272,17 +269,17 @@ function DeferralForm({ onClose, onSubmit }) {
 // ── Complaint Form ─────────────────────────────────────────────────────────────
 function ComplaintForm({ onClose, onSubmit }) {
   const [category, setCategory] = useState("academic");
-  const [body, setBody]         = useState("");
+  const [body, setBody] = useState("");
   const [anonymous, setAnonymous] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   async function handleSubmit() {
     await onSubmit({
-      type:      "complaint",
-      title:     `${category} complaint`,
-      body:      body,
+      type: "complaint",
+      title: `${category} complaint`,
+      body: body,
       anonymous: anonymous,
-      category:  category,
+      category: category,
     });
     setSubmitted(true);
   }
@@ -354,7 +351,7 @@ function ComplaintForm({ onClose, onSubmit }) {
 }
 
 // ── Modal wrapper ──────────────────────────────────────────────────────────────
-function Modal({ children, onClose }) {
+function Modal({ children }) {
   return (
     <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center px-4">
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">

@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { sendMessage, sendMessageWithDocument } from "../services/geminiService";
 import { useAuth } from "../context/AuthContext";
 import { useGrades, useFees } from "./useStudentData";
@@ -13,7 +13,9 @@ export function useGemini() {
   const messagesRef = useRef(messages);
 
   // Keep ref in sync with messages state
-  messagesRef.current = messages;
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
 
   const sendChat = useCallback(
     async (text, documentBase64 = null, mimeType = null) => {

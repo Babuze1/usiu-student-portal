@@ -2,7 +2,6 @@ import { useState } from "react";
 import { doc, updateDoc } from "firebase/firestore";
 import { db } from "../../firebase/config";
 import { useAuth } from "../../context/AuthContext";
-import Skeleton from "../../components/ui/Skeleton";
 
 const PROGRAMMES = [
   "BSc Computer Science",

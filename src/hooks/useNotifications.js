@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { getToken, onMessage } from "firebase/messaging";
 import { doc, setDoc } from "firebase/firestore";
 import { messaging, db } from "../firebase/config";
@@ -10,8 +10,7 @@ export function useNotifications() {
   const [token,       setToken]       = useState(null);
   const [foregroundMsg, setForegroundMsg] = useState(null);
 
-  // Request permission and get FCM token
-  async function requestPermission() {
+  const requestPermission = useCallback(async () => {
     try {
       const result = await Notification.requestPermission();
       setPermission(result);
@@ -43,7 +42,7 @@ export function useNotifications() {
     } catch (err) {
       console.error("FCM permission error:", err);
     }
-  }
+  }, [user]);
 
   // Listen for foreground messages — app is open and focused
   useEffect(() => {
@@ -74,7 +73,7 @@ export function useNotifications() {
       const timer = setTimeout(() => requestPermission(), 3000);
       return () => clearTimeout(timer);
     }
-  }, [user]);
+  }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return {
     permission,

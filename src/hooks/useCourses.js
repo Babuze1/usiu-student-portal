@@ -1,14 +1,13 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   collection,
-  query,
-  where,
   getDocs,
   doc,
   updateDoc,
   arrayUnion,
   arrayRemove,
   getDoc,
+  setDoc,
 } from "firebase/firestore";
 import { db } from "../firebase/config";
 import { useAuth } from "../context/AuthContext";
@@ -50,11 +49,12 @@ export function useRegisterUnit() {
   return useMutation({
     mutationFn: async (unit) => {
       const ref = doc(db, "registrations", user.uid);
-      await updateDoc(ref, { units: arrayUnion(unit) }).catch(async () => {
+      try {
+        await updateDoc(ref, { units: arrayUnion(unit) });
+      } catch {
         // Document doesn't exist yet — create it
-        const { setDoc } = await import("firebase/firestore");
         await setDoc(ref, { studentId: user.uid, units: [unit] });
-      });
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["registeredUnits", user?.uid] });

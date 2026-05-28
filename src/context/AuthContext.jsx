@@ -5,6 +5,14 @@ import { auth, db } from "../firebase/config";
 
 const AuthContext = createContext(null);
 
+function AuthLoading() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="w-10 h-10 border-4 border-usiu-navy border-t-transparent rounded-full animate-spin" />
+    </div>
+  );
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
@@ -26,9 +34,13 @@ export function AuthProvider({ children }) {
     return () => unsubscribe();
   }, []);
 
+  if (loading) {
+    return <AuthLoading />;
+  }
+
   return (
     <AuthContext.Provider value={{ user, profile, loading }}>
-      {!loading && children}
+      {children}
     </AuthContext.Provider>
   );
 }

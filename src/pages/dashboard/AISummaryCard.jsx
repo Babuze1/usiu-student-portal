@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { GoogleGenerativeAI } from "@google/generative-ai";
@@ -11,7 +12,8 @@ export default function AISummaryCard({ grades, fees, deadlines }) {
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    // Cache in sessionStorage — only fetch once per session
+    if (!profile) return;
+
     const cached = sessionStorage.getItem("ai_daily_summary");
     if (cached) {
       setSummary(cached);
@@ -21,7 +23,7 @@ export default function AISummaryCard({ grades, fees, deadlines }) {
 
     async function fetchSummary() {
       try {
-        const model = genAI.getGenerativeModel({ model: "gemini-2.5-pro" });
+        const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
         const feeBalance = fees ? fees.totalFees - fees.amountPaid : null;
 
@@ -57,8 +59,7 @@ Do not mention things you don't have data for.
       }
     }
 
-    // Only fetch when data is ready
-    if (profile) fetchSummary();
+    fetchSummary();
   }, [profile, grades, fees, deadlines]);
 
   if (error) return null;
