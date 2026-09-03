@@ -30,7 +30,7 @@ function PaymentRow({ label, amount, paid }) {
   );
 }
 
-function MpesaModal({ balance, onClose, studentId, userUid }) {
+function MpesaModal({ balance, onClose }) {
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
@@ -45,29 +45,12 @@ function MpesaModal({ balance, onClose, studentId, userUid }) {
     setLoading(true);
 
     try {
-      const functionUrl =
-        import.meta.env.VITE_MPESA_STKPUSH_URL ??
-        "https://YOUR_REGION-YOUR_PROJECT_ID.cloudfunctions.net/mpesaSTKPush";
-
-      const res = await fetch(functionUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          phone: phone,
-          amount: balance,
-          studentId: studentId ?? userUid,
-        }),
-      });
-
-      const data = await res.json();
-
-      if (data.success) {
-        setSent(true);
-      } else {
-        setError("Payment request failed. Try again.");
-      }
+      // Call Cloud Function — wired in Step 8
+      // For now simulate a pending state
+      await new Promise((r) => setTimeout(r, 1500));
+      setSent(true);
     } catch {
-      setError("Could not reach payment server. Check your connection.");
+      setError("Payment initiation failed. Try again.");
     } finally {
       setLoading(false);
     }
@@ -138,7 +121,6 @@ function MpesaModal({ balance, onClose, studentId, userUid }) {
 }
 
 export default function FeesPage() {
-  const { profile, user } = useAuth();
   const { data: fees, isLoading } = useFees();
   const [showMpesa, setShowMpesa] = useState(false);
 
@@ -308,9 +290,6 @@ export default function FeesPage() {
         <MpesaModal
           balance={balance}
           onClose={() => setShowMpesa(false)}
-          onConfirm={() => setShowMpesa(false)}
-          studentId={profile?.studentId}
-          userUid={user?.uid}
         />
       )}
     </div>

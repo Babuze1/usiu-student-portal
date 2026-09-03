@@ -14,7 +14,9 @@ function CustomTooltip({ active, payload, label }) {
   return (
     <div className="bg-white border border-gray-200 rounded-xl px-3 py-2 shadow-sm text-xs">
       <p className="font-semibold text-gray-700 mb-1">{label}</p>
-      <p className="text-blue-600">GPA: {Number(payload[0].value).toFixed(2)}</p>
+      <p className="text-blue-600">
+        GPA: {Number(payload[0].value).toFixed(2)}
+      </p>
     </div>
   );
 }
@@ -31,7 +33,9 @@ export default function GPAChart({ data }) {
 
   return (
     <ResponsiveContainer width="100%" height={180}>
-      <LineChart data={data} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
+      <LineChart
+        data={data}
+        margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
         <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
         <XAxis
           dataKey="semester"

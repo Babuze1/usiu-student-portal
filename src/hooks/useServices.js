@@ -1,30 +1,21 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  collection,
-  query,
-  where,
-  getDocs,
-  addDoc,
-  Timestamp,
-} from "firebase/firestore";
-import { db } from "../firebase/config";
+import { supabase } from "../supabase/client";
 import { useAuth } from "../context/AuthContext";
 
 export function useApplications() {
   const { user } = useAuth();
 
   return useQuery({
-    queryKey: ["applications", user?.uid],
+    queryKey: ["applications", user?.id],
     queryFn: async () => {
-      if (!user) return [];
-      const q = query(
-        collection(db, "applications"),
-        where("studentId", "==", user.uid)
-      );
-      const snap = await getDocs(q);
-      return snap.docs
-        .map((d) => ({ id: d.id, ...d.data() }))
-        .sort((a, b) => b.createdAt?.toMillis() - a.createdAt?.toMillis());
+      const { data, error } = await supabase
+        .from("applications")
+        .select("*")
+        .eq("student_id", user.id)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      return data ?? [];
     },
     enabled: !!user,
   });
@@ -36,15 +27,16 @@ export function useSubmitApplication() {
 
   return useMutation({
     mutationFn: async (application) => {
-      await addDoc(collection(db, "applications"), {
+      const { error } = await supabase.from("applications").insert({
         ...application,
-        studentId: user.uid,
-        status:    "processing",
-        createdAt: Timestamp.now(),
+        student_id: user.id,
+        status: "processing",
       });
+
+      if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["applications", user?.uid] });
+      queryClient.invalidateQueries({ queryKey: ["applications", user?.id] });
     },
   });
 }

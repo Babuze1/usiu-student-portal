@@ -1,8 +1,15 @@
 import { useTimetable } from "../../hooks/useStudentData";
 import Skeleton from "../../components/ui/Skeleton";
 
-const DAYS  = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
-const TIMES = ["8:00 AM", "10:00 AM", "12:00 PM", "2:00 PM", "4:00 PM", "6:00 PM"];
+const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+const TIMES = [
+  "8:00 AM",
+  "10:00 AM",
+  "12:00 PM",
+  "2:00 PM",
+  "4:00 PM",
+  "6:00 PM",
+];
 
 // Assign a consistent colour to each unit code
 const UNIT_COLORS = [
@@ -23,7 +30,15 @@ function getUnitColor(unitCode, colorMap) {
 }
 
 function isToday(day) {
-  const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const days = [
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+  ];
   return days[new Date().getDay()] === day;
 }
 
@@ -43,14 +58,21 @@ export default function TimetablePage() {
   }
 
   // Today's classes sorted by time
-  const todayName = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][new Date().getDay()];
+  const todayName = [
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+  ][new Date().getDay()];
   const todayClasses = (timetable ?? [])
     .filter((c) => c.day === todayName)
     .sort((a, b) => TIMES.indexOf(a.time) - TIMES.indexOf(b.time));
 
   return (
     <div className="max-w-5xl mx-auto">
-
       {/* Header */}
       <div className="flex items-start justify-between mb-5">
         <div>
@@ -58,14 +80,15 @@ export default function TimetablePage() {
           <p className="text-sm text-gray-500 mt-0.5">
             Semester 2 · 2024/25 ·{" "}
             {new Date().toLocaleDateString("en-KE", {
-              weekday: "long", day: "numeric", month: "long",
+              weekday: "long",
+              day: "numeric",
+              month: "long",
             })}
           </p>
         </div>
         <button
           onClick={() => alert("Google Calendar sync wired in Step 8.")}
-          className="flex items-center gap-2 text-sm font-medium text-usiu-navy border border-usiu-navy rounded-xl px-4 py-2 hover:bg-blue-50 transition"
-        >
+          className="flex items-center gap-2 text-sm font-medium text-usiu-navy border border-usiu-navy rounded-xl px-4 py-2 hover:bg-blue-50 transition">
           <span>📅</span> Sync to Calendar
         </button>
       </div>
@@ -80,10 +103,13 @@ export default function TimetablePage() {
             {todayClasses.map((cls) => (
               <div
                 key={cls.id}
-                className="flex-shrink-0 bg-white/10 border border-white/20 rounded-xl px-4 py-3 min-w-[160px]"
-              >
-                <p className="text-white text-xs font-semibold">{cls.unitCode}</p>
-                <p className="text-white/70 text-xs mt-0.5 truncate">{cls.unitName}</p>
+                className="flex-shrink-0 bg-white/10 border border-white/20 rounded-xl px-4 py-3 min-w-[160px]">
+                <p className="text-white text-xs font-semibold">
+                  {cls.unitCode}
+                </p>
+                <p className="text-white/70 text-xs mt-0.5 truncate">
+                  {cls.unitName}
+                </p>
                 <p className="text-white/50 text-xs mt-2">{cls.time}</p>
                 <p className="text-white/50 text-xs">{cls.venue ?? "TBA"}</p>
               </div>
@@ -101,8 +127,7 @@ export default function TimetablePage() {
               key={day}
               className={`px-3 py-3 text-xs font-semibold text-center border-l border-gray-100 ${
                 isToday(day) ? "bg-blue-50 text-usiu-navy" : "text-gray-600"
-              }`}
-            >
+              }`}>
               {isToday(day) && (
                 <span className="block w-1.5 h-1.5 bg-usiu-navy rounded-full mx-auto mb-1" />
               )}
@@ -121,8 +146,7 @@ export default function TimetablePage() {
           TIMES.map((time) => (
             <div
               key={time}
-              className="grid grid-cols-6 border-b border-gray-50 last:border-0"
-            >
+              className="grid grid-cols-6 border-b border-gray-50 last:border-0">
               <div className="px-3 py-3 text-xs text-gray-400 flex items-center">
                 {time}
               </div>
@@ -133,15 +157,13 @@ export default function TimetablePage() {
                     key={day}
                     className={`border-l border-gray-50 px-2 py-2 min-h-[60px] flex items-center ${
                       isToday(day) ? "bg-blue-50/40" : ""
-                    }`}
-                  >
+                    }`}>
                     {cls && (
                       <div
                         className={`w-full rounded-lg border px-2 py-2 text-xs ${getUnitColor(
                           cls.unitCode,
-                          colorMap
-                        )}`}
-                      >
+                          colorMap,
+                        )}`}>
                         <p className="font-semibold truncate">{cls.unitCode}</p>
                         <p className="truncate opacity-70 mt-0.5">
                           {cls.venue ?? "TBA"}
@@ -173,13 +195,15 @@ export default function TimetablePage() {
             if (dayClasses.length === 0) return null;
 
             return (
-              <div key={day} className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
+              <div
+                key={day}
+                className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
                 <div
                   className={`px-4 py-2.5 border-b border-gray-100 flex items-center gap-2 ${
                     isToday(day) ? "bg-blue-50" : ""
-                  }`}
-                >
-                  <p className={`text-sm font-semibold ${isToday(day) ? "text-usiu-navy" : "text-gray-700"}`}>
+                  }`}>
+                  <p
+                    className={`text-sm font-semibold ${isToday(day) ? "text-usiu-navy" : "text-gray-700"}`}>
                     {day}
                   </p>
                   {isToday(day) && (
@@ -192,8 +216,7 @@ export default function TimetablePage() {
                   {dayClasses.map((cls) => (
                     <li
                       key={cls.id}
-                      className="flex items-center gap-3 px-4 py-3"
-                    >
+                      className="flex items-center gap-3 px-4 py-3">
                       <div
                         className={`w-2 h-10 rounded-full flex-shrink-0 ${
                           getUnitColor(cls.unitCode, colorMap).split(" ")[0]
@@ -223,7 +246,7 @@ export default function TimetablePage() {
         {!isLoading && (!timetable || timetable.length === 0) && (
           <div className="bg-white border border-gray-200 rounded-2xl px-4 py-12 text-center">
             <p className="text-gray-400 text-sm">
-              No timetable found. Add entries to Firestore.
+              No timetable found. Add entries to the database.
             </p>
           </div>
         )}
@@ -235,8 +258,7 @@ export default function TimetablePage() {
           {[...new Set(timetable.map((c) => c.unitCode))].map((code) => (
             <span
               key={code}
-              className={`text-xs px-3 py-1 rounded-full border ${getUnitColor(code, colorMap)}`}
-            >
+              className={`text-xs px-3 py-1 rounded-full border ${getUnitColor(code, colorMap)}`}>
               {code}
             </span>
           ))}

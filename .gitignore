@@ -11,13 +11,6 @@ node_modules
 dist
 dist-ssr
 *.local
-.env.local
-
-# Firebase
-.firebase
-
-# Functions
-functions/node_modules
 
 # Editor directories and files
 .vscode/*

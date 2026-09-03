@@ -5,7 +5,6 @@ import {
   useDeadlines,
   useAnnouncements,
 } from "../../hooks/useStudentData";
-import AISummaryCard from "./AISummaryCard";
 import Skeleton from "../../components/ui/Skeleton";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "../../utils/routes";
@@ -17,16 +16,11 @@ function greeting() {
   return "Good evening";
 }
 
-function formatKES(n) {
-  return `KES ${Number(n).toLocaleString()}`;
-}
-
-function daysUntil(timestamp) {
-  if (!timestamp) return null;
-  const ms = timestamp.toMillis ? timestamp.toMillis() : timestamp;
+function daysUntil(value) {
+  if (!value) return null;
+  const ms = typeof value === "string" ? new Date(value).getTime() : value;
   const diff = ms - Date.now();
-  const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
-  return days;
+  return Math.ceil(diff / (1000 * 60 * 60 * 24));
 }
 
 function urgencyColor(days) {
@@ -48,8 +42,8 @@ export default function DashboardPage() {
   const { profile } = useAuth();
   const navigate = useNavigate();
 
-  const { data: grades, isLoading: gradesLoading } = useGrades();
-  const { data: fees, isLoading: feesLoading } = useFees();
+  const { data: grades } = useGrades();
+  const { data: fees } = useFees();
   const { data: deadlines, isLoading: deadlinesLoading } = useDeadlines();
   const { data: announcements, isLoading: announcementsLoading } =
     useAnnouncements();
@@ -69,13 +63,10 @@ export default function DashboardPage() {
   };
   const cgpa = grades?.length
     ? (
-        grades.reduce((sum, g) => sum + (gradePoints[g.grade] ?? 0) * (g.credits ?? 3), 0) /
-        grades.reduce((sum, g) => sum + (g.credits ?? 3), 0)
+        grades.reduce((sum, g) => sum + (gradePoints[g.grade] ?? 0), 0) /
+        grades.length
       ).toFixed(2)
     : null;
-
-  const feeBalance = fees ? fees.totalFees - fees.amountPaid : null;
-  const feeDue = fees?.dueDate ? daysUntil(fees.dueDate) : null;
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -95,78 +86,6 @@ export default function DashboardPage() {
         </p>
       </div>
 
-      {/* AI summary card */}
-      <AISummaryCard grades={grades} fees={fees} deadlines={deadlines} />
-
-      {/* Metric tiles */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
-        {/* CGPA */}
-        <button
-          onClick={() => navigate(ROUTES.GRADES)}
-          className="bg-white border border-gray-200 rounded-2xl p-4 text-left hover:shadow-sm transition">
-          {gradesLoading ? (
-            <Skeleton className="h-7 w-16 mb-1" />
-          ) : (
-            <p className="text-2xl font-semibold text-gray-900">
-              {cgpa ?? "—"}
-            </p>
-          )}
-          <p className="text-xs text-gray-500 mt-0.5">Current CGPA</p>
-          {!gradesLoading && grades?.length > 0 && (
-            <p className="text-xs text-green-600 mt-1">
-              {grades.length} unit{grades.length !== 1 ? "s" : ""} this semester
-            </p>
-          )}
-        </button>
-
-        {/* Fee balance */}
-        <button
-          onClick={() => navigate(ROUTES.FEES)}
-          className="bg-white border border-gray-200 rounded-2xl p-4 text-left hover:shadow-sm transition">
-          {feesLoading ? (
-            <Skeleton className="h-7 w-24 mb-1" />
-          ) : (
-            <p
-              className={`text-xl font-semibold ${feeBalance > 0 ? "text-red-600" : "text-green-600"}`}>
-              {feeBalance != null ? formatKES(feeBalance) : "—"}
-            </p>
-          )}
-          <p className="text-xs text-gray-500 mt-0.5">Fee balance</p>
-          {!feesLoading && feeDue != null && (
-            <p
-              className={`text-xs mt-1 ${feeDue <= 7 ? "text-red-500" : "text-gray-400"}`}>
-              Due in {feeDue}d
-            </p>
-          )}
-        </button>
-
-        {/* Credits */}
-        <div className="bg-white border border-gray-200 rounded-2xl p-4">
-          {gradesLoading ? (
-            <Skeleton className="h-7 w-12 mb-1" />
-          ) : (
-            <p className="text-2xl font-semibold text-gray-900">
-              {(grades?.length ?? 0) * 3}
-            </p>
-          )}
-          <p className="text-xs text-gray-500 mt-0.5">Credits enrolled</p>
-        </div>
-
-        {/* Deadlines */}
-        <button
-          onClick={() => navigate(ROUTES.TIMETABLE)}
-          className="bg-white border border-gray-200 rounded-2xl p-4 text-left hover:shadow-sm transition">
-          {deadlinesLoading ? (
-            <Skeleton className="h-7 w-8 mb-1" />
-          ) : (
-            <p className="text-2xl font-semibold text-gray-900">
-              {deadlines?.length ?? 0}
-            </p>
-          )}
-          <p className="text-xs text-gray-500 mt-0.5">Upcoming deadlines</p>
-        </button>
-      </div>
-
       {/* Two column grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Deadlines */}
@@ -182,7 +101,7 @@ export default function DashboardPage() {
             </div>
           ) : deadlines?.length === 0 || !deadlines ? (
             <p className="text-sm text-gray-400 py-4 text-center">
-              No deadlines found. Add some in Firestore.
+              No deadlines found. Add some in the database.
             </p>
           ) : (
             <ul className="divide-y divide-gray-100">
@@ -253,7 +172,6 @@ export default function DashboardPage() {
           { label: "View grades", route: ROUTES.GRADES, icon: "📊" },
           { label: "Pay fees", route: ROUTES.FEES, icon: "💳" },
           { label: "My timetable", route: ROUTES.TIMETABLE, icon: "📅" },
-          { label: "AI assistant", route: ROUTES.ASSISTANT, icon: "🤖" },
         ].map((action) => (
           <button
             key={action.route}

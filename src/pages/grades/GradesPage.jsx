@@ -65,7 +65,7 @@ function GPABar({ gpa }) {
 }
 
 export default function GradesPage() {
-  const { profile, user } = useAuth();
+  const { profile } = useAuth();
   const { data: grades, isLoading } = useGrades();
   const [activeSemester, setActiveSemester] = useState(null);
 
@@ -85,12 +85,8 @@ export default function GradesPage() {
   );
 
   async function handleTranscriptDownload() {
-    if (!user?.uid) return;
-
-    // Get your generateTranscript function URL from Firebase Console
-    const functionUrl = `https://YOUR_REGION-YOUR_PROJECT_ID.cloudfunctions.net/generateTranscript?studentId=${user.uid}`;
-
-    window.open(functionUrl, "_blank");
+    // Will use jsPDF — placeholder alert for now
+    alert("Transcript download will be wired to the Cloud Function in Step 8.");
   }
 
   return (
@@ -260,7 +256,7 @@ export default function GradesPage() {
       {!isLoading && (!grades || grades.length === 0) && (
         <div className="bg-white border border-gray-200 rounded-2xl px-4 py-12 text-center mt-4">
           <p className="text-gray-400 text-sm">
-            No grades found. Make sure your student ID is linked in Firestore.
+            No grades found yet. New grades appear here as soon as they're released.
           </p>
         </div>
       )}

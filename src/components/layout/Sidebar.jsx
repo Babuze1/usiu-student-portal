@@ -1,6 +1,6 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { signOut } from "../../firebase/auth";
+import { signOut } from "../../supabase/auth";
 import { ROUTES } from "../../utils/routes";
 
 const studentNav = [
@@ -9,7 +9,6 @@ const studentNav = [
   { label: "Fees", path: ROUTES.FEES, icon: "💳" },
   { label: "Timetable", path: ROUTES.TIMETABLE, icon: "📅" },
   { label: "Registration", path: ROUTES.REGISTRATION, icon: "📖" },
-  { label: "AI Assistant", path: ROUTES.ASSISTANT, icon: "🤖" },
   { label: "Library", path: ROUTES.LIBRARY, icon: "🏛️" },
   { label: "Services", path: ROUTES.SERVICES, icon: "📋" },
 ];

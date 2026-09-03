@@ -1,70 +1,47 @@
-/* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useState } from "react";
-import { GoogleGenerativeAI } from "@google/generative-ai";
-import { useAuth } from "../../context/AuthContext";
 import { computeGPA } from "../../utils/formatters";
 
-const genAI = new GoogleGenerativeAI(import.meta.env.VITE_GEMINI_API_KEY);
+const ENDPOINT = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/academic-insight`;
 
 export default function AcademicInsights({ grades }) {
-  const { profile } = useAuth();
   const [insight, setInsight] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    if (!grades || grades.length === 0) {
+    if (!grades || grades.length === 0) return;
+    const cacheKey = `ai_academic_insight_${grades.map((g) => g.id).join("_")}`;
+    if (sessionStorage.getItem(cacheKey)) {
+      setInsight(sessionStorage.getItem(cacheKey));
       setLoading(false);
       return;
     }
-
-    const cacheKey = `ai_academic_insight_${grades.map(g => g.id).join("_")}`;
-    const cached = sessionStorage.getItem(cacheKey);
-    if (cached) {
-      setInsight(cached);
-      setLoading(false);
-      return;
-    }
-
+    let cancelled = false;
     async function fetchInsight() {
       try {
-        const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
-
-        const gradeList = grades
-          .map((g) => `${g.unitCode} (${g.unitName}): ${g.grade ?? "Pending"}`)
-          .join("\n");
-
         const gpa = computeGPA(grades);
-
-        const prompt = `
-You are an academic advisor at USIU-Africa.
-Student: ${profile?.displayName ?? "Student"}
-Programme: ${profile?.programme ?? "Unknown"}
-Year: ${profile?.yearOfStudy ?? "Unknown"}
-Current semester GPA: ${gpa ? gpa.toFixed(2) : "Unknown"}
-
-Grades this semester:
-${gradeList}
-
-Write 2 short, specific, encouraging sentences of academic feedback.
-Identify one strength and one area to improve based on the grades.
-Do not use bullet points. Do not repeat the grades back.
-`.trim();
-
-        const result = await model.generateContent(prompt);
-        const text = result.response.text();
+        const res = await fetch(ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ grades, gpa }),
+        });
+        if (!res.ok) throw new Error(`status ${res.status}`);
+        const { text } = await res.json();
+        if (cancelled) return;
         setInsight(text);
         sessionStorage.setItem(cacheKey, text);
       } catch (err) {
-        console.error("Gemini insight error:", err);
-        setError(true);
+        if (!cancelled) setError(true);
+        console.error("Insight error:", err);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }
-
     fetchInsight();
-  }, [grades, profile]);
+    return () => {
+      cancelled = true;
+    };
+  }, [grades]);
 
   if (error || (!loading && !insight)) return null;
 

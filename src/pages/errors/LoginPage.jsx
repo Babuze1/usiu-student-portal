@@ -1,41 +1,37 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { signInWithGoogle, signInWithStudentId } from "../../firebase/auth";
+import { signInWithEmail, resetPassword } from "../../supabase/auth";
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const [studentId, setStudentId] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [resetSent, setResetSent] = useState(false);
 
-  async function handleGoogleLogin() {
-    setError("");
-    setLoading(true);
-    try {
-      await signInWithGoogle();
-      navigate("/dashboard");
-    } catch {
-      setError(
-        "Google sign-in failed. Make sure you use your @usiu.ac.ke account.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
+  // async function handleGoogleLogin() {
+  //   setError("");
+  //   setLoading(true);
+  //   try {
+  //     await signInWithGoogle();
+  //     // Supabase redirects automatically — no navigate() needed here
+  //   } catch (err) {
+  //     console.error("Google login error:", err);
+  //     setError(`Sign-in failed: ${err.message}`);
+  //     setLoading(false);
+  //   }
+  // }
 
   async function handleStudentLogin(e) {
     e.preventDefault();
     setError("");
     setLoading(true);
     try {
-      await signInWithStudentId(studentId, password);
+      await signInWithEmail(email, password);
       navigate("/dashboard");
     } catch {
-      setError(
-        "Invalid student ID or password. Try again or reset your password.",
-      );
+      setError("Invalid email or password. Try again or reset your password.");
     } finally {
       setLoading(false);
     }
@@ -69,7 +65,7 @@ export default function LoginPage() {
           )}
 
           {/* Google SSO */}
-          <button
+          {/* <button
             onClick={handleGoogleLogin}
             disabled={loading}
             className="w-full flex items-center justify-center gap-3 border border-gray-300 rounded-xl py-3 px-4 text-sm font-medium text-gray-700 hover:bg-gray-50 transition disabled:opacity-50 mb-6">
@@ -92,28 +88,28 @@ export default function LoginPage() {
               />
             </svg>
             Continue with Google (@usiu.ac.ke)
-          </button>
+          </button> */}
 
-          {/* Divider */}
+          {/* Divider
           <div className="flex items-center gap-3 mb-6">
             <div className="flex-1 h-px bg-gray-200" />
             <span className="text-xs text-gray-400">
-              or sign in with student ID
+              or sign in with email
             </span>
             <div className="flex-1 h-px bg-gray-200" />
-          </div>
+          </div> */}
 
-          {/* Student ID form */}
+          {/* Email form */}
           <form onSubmit={handleStudentLogin} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Student ID
+                Email
               </label>
               <input
-                type="text"
-                value={studentId}
-                onChange={(e) => setStudentId(e.target.value)}
-                placeholder="e.g. USI-2021-0045"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="e.g. student@usiu.ac.ke"
                 required
                 className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm outline-none focus:border-usiu-navy focus:ring-1 focus:ring-usiu-navy"
               />
@@ -145,12 +141,12 @@ export default function LoginPage() {
             <button
               className="text-usiu-navy underline"
               onClick={async () => {
-                if (!studentId) {
-                  setError("Enter your student ID above first.");
+                if (!email) {
+                  setError("Enter your email above first.");
                   return;
                 }
-                const { resetPassword } = await import("../../firebase/auth");
-                await resetPassword(studentId);
+                const { resetPassword } = await import("../../supabase/auth");
+                await resetPassword(email);
                 setResetSent(true);
               }}>
               Reset it

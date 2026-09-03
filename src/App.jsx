@@ -2,10 +2,11 @@ import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider } from "./context/AuthContext";
+import { NotificationProvider } from "./context/NotificationContext";
+import { ErrorBoundary } from "./components/layout/ErrorBoundary";
+import OfflineBanner from "./components/layout/OfflineBanner";
 import { ProtectedRoute } from "./components/layout/ProtectedRoute";
 import PortalLayout from "./components/layout/PortalLayout";
-import { ErrorBoundary } from "./components/layout/ErrorBoundary";
-import { NotificationProvider } from "./context/NotificationContext";
 import { ROUTES } from "./utils/routes";
 
 // Eagerly loaded (always needed)
@@ -19,7 +20,6 @@ const TimetablePage = lazy(() => import("./pages/timetable/TimetablePage"));
 const RegistrationPage = lazy(
   () => import("./pages/registration/RegistrationPage"),
 );
-const AssistantPage = lazy(() => import("./pages/assistant/AssistantPage"));
 const LibraryPage = lazy(() => import("./pages/library/LibraryPage"));
 const ServicesPage = lazy(() => import("./pages/services/ServicesPage"));
 const ProfilePage = lazy(() => import("./pages/profile/ProfilePage"));
@@ -33,7 +33,7 @@ const NotFoundPage = lazy(() => import("./pages/errors/NotFoundPage"));
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 1000 * 60 * 5,
+      staleTime: 1000 * 60 * 5, // 5 minutes
       retry: 1,
     },
   },
@@ -49,140 +49,140 @@ function PageLoader() {
 
 export default function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <ErrorBoundary>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <BrowserRouter>
-            <NotificationProvider>
+          <NotificationProvider>
+            <BrowserRouter>
+              <OfflineBanner />
               <Suspense fallback={<PageLoader />}>
                 <Routes>
-                  {/* Public */}
-                  <Route path={ROUTES.LOGIN} element={<LoginPage />} />
+              {/* Public */}
+              <Route path={ROUTES.LOGIN} element={<LoginPage />} />
 
-                  {/* Student routes */}
-                  <Route
-                    path={ROUTES.DASHBOARD}
-                    element={
-                      <ProtectedRoute allowedRoles={["student", "lecturer", "admin"]}>
-                        <PortalLayout>
-                          <DashboardPage />
-                        </PortalLayout>
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path={ROUTES.GRADES}
-                    element={
-                      <ProtectedRoute allowedRoles={["student"]}>
-                        <PortalLayout>
-                          <GradesPage />
-                        </PortalLayout>
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path={ROUTES.FEES}
-                    element={
-                      <ProtectedRoute allowedRoles={["student"]}>
-                        <PortalLayout>
-                          <FeesPage />
-                        </PortalLayout>
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path={ROUTES.TIMETABLE}
-                    element={
-                      <ProtectedRoute allowedRoles={["student", "lecturer"]}>
-                        <PortalLayout>
-                          <TimetablePage />
-                        </PortalLayout>
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path={ROUTES.REGISTRATION}
-                    element={
-                      <ProtectedRoute allowedRoles={["student"]}>
-                        <PortalLayout>
-                          <RegistrationPage />
-                        </PortalLayout>
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path={ROUTES.ASSISTANT}
-                    element={
-                      <ProtectedRoute allowedRoles={["student", "lecturer"]}>
-                        <PortalLayout>
-                          <AssistantPage />
-                        </PortalLayout>
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path={ROUTES.LIBRARY}
-                    element={
-                      <ProtectedRoute allowedRoles={["student", "lecturer"]}>
-                        <PortalLayout>
-                          <LibraryPage />
-                        </PortalLayout>
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path={ROUTES.SERVICES}
-                    element={
-                      <ProtectedRoute allowedRoles={["student"]}>
-                        <PortalLayout>
-                          <ServicesPage />
-                        </PortalLayout>
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path={ROUTES.PROFILE}
-                    element={
-                      <ProtectedRoute allowedRoles={["student", "lecturer", "admin"]}>
-                        <PortalLayout>
-                          <ProfilePage />
-                        </PortalLayout>
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path={ROUTES.SETTINGS}
-                    element={
-                      <ProtectedRoute allowedRoles={["student", "lecturer", "admin"]}>
-                        <PortalLayout>
-                          <SettingsPage />
-                        </PortalLayout>
-                      </ProtectedRoute>
-                    }
-                  />
+              {/* Student routes */}
+              <Route
+                path={ROUTES.DASHBOARD}
+                element={
+                  <ProtectedRoute
+                    allowedRoles={["student", "lecturer", "admin"]}>
+                    <PortalLayout>
+                      <DashboardPage />
+                    </PortalLayout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path={ROUTES.GRADES}
+                element={
+                  <ProtectedRoute allowedRoles={["student"]}>
+                    <PortalLayout>
+                      <GradesPage />
+                    </PortalLayout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path={ROUTES.FEES}
+                element={
+                  <ProtectedRoute allowedRoles={["student"]}>
+                    <PortalLayout>
+                      <FeesPage />
+                    </PortalLayout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path={ROUTES.TIMETABLE}
+                element={
+                  <ProtectedRoute allowedRoles={["student", "lecturer"]}>
+                    <PortalLayout>
+                      <TimetablePage />
+                    </PortalLayout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path={ROUTES.REGISTRATION}
+                element={
+                  <ProtectedRoute allowedRoles={["student"]}>
+                    <PortalLayout>
+                      <RegistrationPage />
+                    </PortalLayout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path={ROUTES.LIBRARY}
+                element={
+                  <ProtectedRoute allowedRoles={["student", "lecturer"]}>
+                    <PortalLayout>
+                      <LibraryPage />
+                    </PortalLayout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path={ROUTES.SERVICES}
+                element={
+                  <ProtectedRoute allowedRoles={["student"]}>
+                    <PortalLayout>
+                      <ServicesPage />
+                    </PortalLayout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path={ROUTES.PROFILE}
+                element={
+                  <ProtectedRoute
+                    allowedRoles={["student", "lecturer", "admin"]}>
+                    <PortalLayout>
+                      <ProfilePage />
+                    </PortalLayout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path={ROUTES.SETTINGS}
+                element={
+                  <ProtectedRoute
+                    allowedRoles={["student", "lecturer", "admin"]}>
+                    <PortalLayout>
+                      <SettingsPage />
+                    </PortalLayout>
+                  </ProtectedRoute>
+                }
+              />
 
-                  {/* Admin only */}
-                  <Route
-                    path={ROUTES.ADMIN}
-                    element={
-                      <ProtectedRoute allowedRoles={["admin"]}>
-                        <PortalLayout>
-                          <AdminDashboard />
-                        </PortalLayout>
-                      </ProtectedRoute>
-                    }
-                  />
+              {/* Admin only */}
+              <Route
+                path={ROUTES.ADMIN}
+                element={
+                  <ProtectedRoute allowedRoles={["admin"]}>
+                    <PortalLayout>
+                      <AdminDashboard />
+                    </PortalLayout>
+                  </ProtectedRoute>
+                }
+              />
 
-                  {/* Error pages */}
-                  <Route path={ROUTES.UNAUTHORIZED} element={<UnauthorizedPage />} />
-                  <Route path="/" element={<Navigate to={ROUTES.DASHBOARD} replace />} />
-                  <Route path="*" element={<NotFoundPage />} />
+              {/* Error pages */}
+              <Route
+                path={ROUTES.UNAUTHORIZED}
+                element={<UnauthorizedPage />}
+              />
+              <Route
+                path="/"
+                element={<Navigate to={ROUTES.DASHBOARD} replace />}
+              />
+              <Route path="*" element={<NotFoundPage />} />
                 </Routes>
               </Suspense>
-            </NotificationProvider>
-          </BrowserRouter>
+            </BrowserRouter>
+          </NotificationProvider>
         </AuthProvider>
-      </ErrorBoundary>
-    </QueryClientProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 }

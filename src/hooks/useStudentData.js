@@ -1,101 +1,93 @@
 import { useQuery } from "@tanstack/react-query";
-import {
-  collection,
-  query,
-  where,
-  getDocs,
-} from "firebase/firestore";
-import { db } from "../firebase/config";
+import { supabase } from "../supabase/client";
 import { useAuth } from "../context/AuthContext";
 
-// Fetch grades for current user
 export function useGrades() {
   const { user } = useAuth();
 
   return useQuery({
-    queryKey: ["grades", user?.uid],
+    queryKey: ["grades", user?.id],
     queryFn: async () => {
-      if (!user) return [];
-      const q = query(
-        collection(db, "grades"),
-        where("studentId", "==", user.uid),
-      );
-      const snap = await getDocs(q);
-      return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const { data, error } = await supabase
+        .from("grades")
+        .select("*")
+        .eq("student_id", user.id)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      return data ?? [];
     },
     enabled: !!user,
   });
 }
 
-// Fetch fee record for current user
 export function useFees() {
   const { user } = useAuth();
 
   return useQuery({
-    queryKey: ["fees", user?.uid],
+    queryKey: ["fees", user?.id],
     queryFn: async () => {
-      if (!user) return null;
-      const q = query(
-        collection(db, "fees"),
-        where("studentId", "==", user.uid),
-      );
-      const snap = await getDocs(q);
-      if (snap.empty) return null;
-      return { id: snap.docs[0].id, ...snap.docs[0].data() };
+      const { data, error } = await supabase
+        .from("fees")
+        .select("*")
+        .eq("student_id", user.id)
+        .single();
+
+      if (error && error.code !== "PGRST116") throw error;
+      return data ?? null;
     },
     enabled: !!user,
   });
 }
 
-// Fetch timetable for current user
 export function useTimetable() {
   const { user } = useAuth();
 
   return useQuery({
-    queryKey: ["timetable", user?.uid],
+    queryKey: ["timetable", user?.id],
     queryFn: async () => {
-      if (!user) return [];
-      const q = query(
-        collection(db, "timetable"),
-        where("studentId", "==", user.uid),
-      );
-      const snap = await getDocs(q);
-      return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const { data, error } = await supabase
+        .from("timetable")
+        .select("*")
+        .eq("student_id", user.id);
+
+      if (error) throw error;
+      return data ?? [];
     },
     enabled: !!user,
   });
 }
 
-// Fetch announcements (shared — no filter by user)
 export function useAnnouncements() {
   return useQuery({
     queryKey: ["announcements"],
     queryFn: async () => {
-      const snap = await getDocs(collection(db, "announcements"));
-      return snap.docs
-        .map((d) => ({ id: d.id, ...d.data() }))
-        .sort((a, b) => b.createdAt?.toMillis() - a.createdAt?.toMillis());
+      const { data, error } = await supabase
+        .from("announcements")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      return data ?? [];
     },
-    staleTime: 1000 * 60 * 10, // 10 minutes
+    staleTime: 1000 * 60 * 10,
   });
 }
 
-// Fetch deadlines for current user
 export function useDeadlines() {
   const { user } = useAuth();
 
   return useQuery({
-    queryKey: ["deadlines", user?.uid],
+    queryKey: ["deadlines", user?.id],
     queryFn: async () => {
-      if (!user) return [];
-      const q = query(
-        collection(db, "deadlines"),
-        where("studentId", "==", user.uid),
-      );
-      const snap = await getDocs(q);
-      return snap.docs
-        .map((d) => ({ id: d.id, ...d.data() }))
-        .sort((a, b) => a.dueDate?.toMillis() - b.dueDate?.toMillis());
+      const { data, error } = await supabase
+        .from("deadlines")
+        .select("*")
+        .eq("student_id", user.id)
+        .order("due_date", { ascending: true });
+
+      if (error) throw error;
+      return data ?? [];
     },
     enabled: !!user,
   });

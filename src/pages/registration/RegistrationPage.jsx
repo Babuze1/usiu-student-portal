@@ -5,7 +5,6 @@ import {
   useRegisterUnit,
   useDropUnit,
 } from "../../hooks/useCourses";
-import AIRecommendations from "./AIRecommendations";
 import Skeleton from "../../components/ui/Skeleton";
 
 const FACULTIES = [
@@ -19,21 +18,22 @@ const FACULTIES = [
 const MAX_CREDITS = 21;
 
 function conflictExists(unit, registeredUnits, allUnits) {
-  const regDetails = (registeredUnits ?? [])
-    .map((code) => typeof code === 'string' ? allUnits?.find((u) => u.code === code) : code)
+  // Check if the unit's time slot clashes with any registered unit
+  const regDetails = registeredUnits
+    .map((code) => allUnits.find((u) => u.code === code))
     .filter(Boolean);
 
   return regDetails.some(
-    (reg) => reg.day === unit.day && reg.time === unit.time
+    (reg) => reg.day === unit.day && reg.time === unit.time,
   );
 }
 
 function UnitCard({ unit, isRegistered, onAdd, onDrop, hasConflict, loading }) {
-  const totalSeats  = unit.capacity ?? 40;
-  const takenSeats  = unit.enrolled ?? 0;
-  const available   = totalSeats - takenSeats;
-  const almostFull  = available <= 5;
-  const full        = available <= 0;
+  const totalSeats = unit.capacity ?? 40;
+  const takenSeats = unit.enrolled ?? 0;
+  const available = totalSeats - takenSeats;
+  const almostFull = available <= 5;
+  const full = available <= 0;
 
   return (
     <div
@@ -41,10 +41,9 @@ function UnitCard({ unit, isRegistered, onAdd, onDrop, hasConflict, loading }) {
         isRegistered
           ? "border-usiu-navy shadow-sm"
           : hasConflict
-          ? "border-yellow-300 opacity-70"
-          : "border-gray-200 hover:shadow-sm"
-      }`}
-    >
+            ? "border-yellow-300 opacity-70"
+            : "border-gray-200 hover:shadow-sm"
+      }`}>
       {/* Header */}
       <div className="flex items-start justify-between gap-2 mb-2">
         <div className="min-w-0">
@@ -61,7 +60,9 @@ function UnitCard({ unit, isRegistered, onAdd, onDrop, hasConflict, loading }) {
       {/* Meta */}
       <div className="flex flex-wrap gap-x-3 gap-y-1 mb-3 text-xs text-gray-400">
         {unit.day && unit.time && (
-          <span>📅 {unit.day} {unit.time}</span>
+          <span>
+            📅 {unit.day} {unit.time}
+          </span>
         )}
         {unit.venue && <span>📍 {unit.venue}</span>}
         {unit.lecturer && <span>👤 {unit.lecturer}</span>}
@@ -86,9 +87,15 @@ function UnitCard({ unit, isRegistered, onAdd, onDrop, hasConflict, loading }) {
         <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
           <div
             className={`h-full rounded-full transition-all ${
-              full ? "bg-red-500" : almostFull ? "bg-yellow-500" : "bg-green-500"
+              full
+                ? "bg-red-500"
+                : almostFull
+                  ? "bg-yellow-500"
+                  : "bg-green-500"
             }`}
-            style={{ width: `${Math.min((takenSeats / totalSeats) * 100, 100)}%` }}
+            style={{
+              width: `${Math.min((takenSeats / totalSeats) * 100, 100)}%`,
+            }}
           />
         </div>
       </div>
@@ -105,17 +112,21 @@ function UnitCard({ unit, isRegistered, onAdd, onDrop, hasConflict, loading }) {
         <button
           onClick={() => onDrop(unit)}
           disabled={loading}
-          className="w-full text-xs font-medium text-red-600 border border-red-200 rounded-xl py-2 hover:bg-red-50 transition disabled:opacity-50"
-        >
+          className="w-full text-xs font-medium text-red-600 border border-red-200 rounded-xl py-2 hover:bg-red-50 transition disabled:opacity-50">
           {loading ? "Dropping…" : "Drop unit"}
         </button>
       ) : (
         <button
           onClick={() => onAdd(unit)}
           disabled={full || hasConflict || loading}
-          className="w-full text-xs font-medium text-usiu-navy border border-usiu-navy rounded-xl py-2 hover:bg-blue-50 transition disabled:opacity-40 disabled:cursor-not-allowed"
-        >
-          {loading ? "Adding…" : full ? "Unit full" : hasConflict ? "Conflict" : "Add unit"}
+          className="w-full text-xs font-medium text-usiu-navy border border-usiu-navy rounded-xl py-2 hover:bg-blue-50 transition disabled:opacity-40 disabled:cursor-not-allowed">
+          {loading
+            ? "Adding…"
+            : full
+              ? "Unit full"
+              : hasConflict
+                ? "Conflict"
+                : "Add unit"}
         </button>
       )}
     </div>
@@ -123,20 +134,20 @@ function UnitCard({ unit, isRegistered, onAdd, onDrop, hasConflict, loading }) {
 }
 
 export default function RegistrationPage() {
-  const { data: units,      isLoading: unitsLoading }   = useAvailableUnits();
-  const { data: registered, isLoading: regLoading }     = useRegisteredUnits();
+  const { data: units, isLoading: unitsLoading } = useAvailableUnits();
+  const { data: registered, isLoading: regLoading } = useRegisteredUnits();
   const registerMutation = useRegisterUnit();
-  const dropMutation     = useDropUnit();
+  const dropMutation = useDropUnit();
 
-  const [search,          setSearch]          = useState("");
-  const [facultyFilter,   setFacultyFilter]   = useState("All");
-  const [tab,             setTab]             = useState("browse"); // "browse" | "registered"
-  const [toast,           setToast]           = useState("");
+  const [search, setSearch] = useState("");
+  const [facultyFilter, setFacultyFilter] = useState("All");
+  const [tab, setTab] = useState("browse"); // "browse" | "registered"
+  const [toast, setToast] = useState("");
 
-  const registeredCodes  = (registered ?? []).map((u) => u.code ?? u);
-  const totalCredits     = (registered ?? []).reduce(
+  const registeredCodes = (registered ?? []).map((u) => u.code ?? u);
+  const totalCredits = (registered ?? []).reduce(
     (sum, u) => sum + (u.credits ?? 3),
-    0
+    0,
   );
 
   // Filter available units
@@ -176,7 +187,6 @@ export default function RegistrationPage() {
 
   return (
     <div className="max-w-5xl mx-auto">
-
       {/* Toast */}
       {toast && (
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-sm px-5 py-3 rounded-2xl shadow-lg z-50 transition">
@@ -205,15 +215,14 @@ export default function RegistrationPage() {
               totalCredits >= MAX_CREDITS
                 ? "bg-red-100 text-red-600"
                 : totalCredits >= 15
-                ? "bg-green-100 text-green-700"
-                : "bg-gray-100 text-gray-500"
-            }`}
-          >
+                  ? "bg-green-100 text-green-700"
+                  : "bg-gray-100 text-gray-500"
+            }`}>
             {totalCredits >= MAX_CREDITS
               ? "Maximum reached"
               : totalCredits >= 15
-              ? "Good load"
-              : "Add more units"}
+                ? "Good load"
+                : "Add more units"}
           </span>
         </div>
         <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
@@ -221,18 +230,12 @@ export default function RegistrationPage() {
             className={`h-full rounded-full transition-all duration-500 ${
               totalCredits >= MAX_CREDITS ? "bg-red-500" : "bg-usiu-navy"
             }`}
-            style={{ width: `${Math.min((totalCredits / MAX_CREDITS) * 100, 100)}%` }}
+            style={{
+              width: `${Math.min((totalCredits / MAX_CREDITS) * 100, 100)}%`,
+            }}
           />
         </div>
       </div>
-
-      {/* AI recommendations */}
-      {!isLoading && (
-        <AIRecommendations
-          availableUnits={units ?? []}
-          registeredCodes={registeredCodes}
-        />
-      )}
 
       {/* Tabs */}
       <div className="flex gap-2 mb-4">
@@ -244,8 +247,7 @@ export default function RegistrationPage() {
               tab === t
                 ? "bg-usiu-navy text-white border-usiu-navy"
                 : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50"
-            }`}
-          >
+            }`}>
             {t === "browse"
               ? `Browse units (${filtered.length})`
               : `Registered (${registeredCodes.length})`}
@@ -268,8 +270,7 @@ export default function RegistrationPage() {
             <select
               value={facultyFilter}
               onChange={(e) => setFacultyFilter(e.target.value)}
-              className="border border-gray-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-usiu-navy bg-white text-gray-700"
-            >
+              className="border border-gray-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-usiu-navy bg-white text-gray-700">
               {FACULTIES.map((f) => (
                 <option key={f}>{f}</option>
               ))}
@@ -295,12 +296,14 @@ export default function RegistrationPage() {
                   key={unit.id}
                   unit={unit}
                   isRegistered={registeredCodes.includes(unit.code)}
-                  hasConflict={conflictExists(unit, registeredCodes, units ?? [])}
+                  hasConflict={conflictExists(
+                    unit,
+                    registeredCodes,
+                    units ?? [],
+                  )}
                   onAdd={handleAdd}
                   onDrop={handleDrop}
-                  loading={
-                    registerMutation.isPending || dropMutation.isPending
-                  }
+                  loading={registerMutation.isPending || dropMutation.isPending}
                 />
               ))}
             </div>
@@ -324,28 +327,28 @@ export default function RegistrationPage() {
               </p>
               <button
                 onClick={() => setTab("browse")}
-                className="text-sm font-medium text-usiu-navy underline"
-              >
+                className="text-sm font-medium text-usiu-navy underline">
                 Browse available units
               </button>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-{(registered ?? []).map((unit) => (
+              {(registered ?? []).map((unit) => (
                 <UnitCard
                   key={unit.code ?? unit}
                   unit={
                     typeof unit === "object"
                       ? unit
-                      : units?.find((u) => u.code === unit) ?? { code: unit, name: unit }
+                      : (units?.find((u) => u.code === unit) ?? {
+                          code: unit,
+                          name: unit,
+                        })
                   }
-                  isRegistered={true}
+                  isRegistered
                   hasConflict={false}
                   onAdd={handleAdd}
                   onDrop={handleDrop}
-                  loading={
-                    registerMutation.isPending || dropMutation.isPending
-                  }
+                  loading={registerMutation.isPending || dropMutation.isPending}
                 />
               ))}
             </div>
@@ -356,8 +359,9 @@ export default function RegistrationPage() {
             <div className="mt-6 bg-white border border-gray-200 rounded-2xl p-4 flex items-center justify-between">
               <div>
                 <p className="text-sm font-semibold text-gray-900">
-                  {registeredCodes.length} unit{registeredCodes.length !== 1 ? "s" : ""} ·{" "}
-                  {totalCredits} credits
+                  {registeredCodes.length} unit
+                  {registeredCodes.length !== 1 ? "s" : ""} · {totalCredits}{" "}
+                  credits
                 </p>
                 <p className="text-xs text-gray-400 mt-0.5">
                   Review your selection before confirming
@@ -365,10 +369,11 @@ export default function RegistrationPage() {
               </div>
               <button
                 onClick={() =>
-                  showToast("Registration confirmed. You will receive a confirmation email.")
+                  showToast(
+                    "Registration confirmed. You will receive a confirmation email.",
+                  )
                 }
-                className="bg-usiu-navy text-white text-sm font-medium px-6 py-2.5 rounded-xl hover:bg-blue-950 transition"
-              >
+                className="bg-usiu-navy text-white text-sm font-medium px-6 py-2.5 rounded-xl hover:bg-blue-950 transition">
                 Confirm registration
               </button>
             </div>
