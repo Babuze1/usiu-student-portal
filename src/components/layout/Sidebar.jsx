@@ -10,7 +10,6 @@ const studentNav = [
   { label: "Timetable", path: ROUTES.TIMETABLE, icon: "📅" },
   { label: "Registration", path: ROUTES.REGISTRATION, icon: "📖" },
   { label: "Library", path: ROUTES.LIBRARY, icon: "🏛️" },
-  { label: "Services", path: ROUTES.SERVICES, icon: "📋" },
 ];
 
 const adminNav = [{ label: "Admin Panel", path: ROUTES.ADMIN, icon: "🛡️" }];

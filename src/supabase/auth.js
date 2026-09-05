@@ -2,9 +2,9 @@ import { supabase } from "./client";
 
 // ── Sign in with USIU email + password ───────────────────────────────────────
 export async function signInWithEmail(email, password) {
-  // Enforce USIU domain
-  if (!email.endsWith("@usiu.ac.ke")) {
-    throw new Error("You must use your USIU email address (@usiu.ac.ke).");
+  const allowedDomains = ["@usiu.ac.ke", "@student.usiu.ac.ke", "@lecturer.usiu.ac.ke"];
+  if (!allowedDomains.some((domain) => email.endsWith(domain))) {
+    throw new Error("You must use your USIU email address (@usiu.ac.ke, @student.usiu.ac.ke, or @lecturer.usiu.ac.ke).");
   }
 
   const { data, error } = await supabase.auth.signInWithPassword({
@@ -18,8 +18,9 @@ export async function signInWithEmail(email, password) {
 
 // ── Sign up new student ───────────────────────────────────────────────────────
 export async function signUpWithEmail(email, password, displayName) {
-  if (!email.endsWith("@usiu.ac.ke")) {
-    throw new Error("You must use your USIU email address (@usiu.ac.ke).");
+  const allowedDomains = ["@usiu.ac.ke", "@student.usiu.ac.ke", "@lecturer.usiu.ac.ke"];
+  if (!allowedDomains.some((domain) => email.endsWith(domain))) {
+    throw new Error("You must use your USIU email address.");
   }
 
   const { data, error } = await supabase.auth.signUp({
@@ -44,7 +45,8 @@ export async function signOut() {
 
 // ── Password reset ────────────────────────────────────────────────────────────
 export async function resetPassword(email) {
-  if (!email.endsWith("@usiu.ac.ke")) {
+  const allowedDomains = ["@usiu.ac.ke", "@student.usiu.ac.ke", "@lecturer.usiu.ac.ke"];
+  if (!allowedDomains.some((domain) => email.endsWith(domain))) {
     throw new Error("Enter your USIU email address.");
   }
 

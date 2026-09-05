@@ -9,17 +9,21 @@ export function AuthProvider({ children }) {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  async function refreshProfile(user) {
+    try {
+      const prof = await getOrCreateProfile(user);
+      setProfile(prof);
+    } catch (err) {
+      console.error("Profile refresh error:", err);
+    }
+  }
+
   useEffect(() => {
     // Get initial session
     supabase.auth.getSession().then(async ({ data: { session } }) => {
       if (session?.user) {
         setUser(session.user);
-        try {
-          const prof = await getOrCreateProfile(session.user);
-          setProfile(prof);
-        } catch (err) {
-          console.error("Profile fetch error:", err);
-        }
+        await refreshProfile(session.user);
       }
       setLoading(false);
     });
@@ -30,12 +34,7 @@ export function AuthProvider({ children }) {
     } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (session?.user) {
         setUser(session.user);
-        try {
-          const prof = await getOrCreateProfile(session.user);
-          setProfile(prof);
-        } catch (err) {
-          console.error("Profile fetch error:", err);
-        }
+        await refreshProfile(session.user);
       } else {
         setUser(null);
         setProfile(null);
@@ -47,7 +46,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, profile, loading, setProfile }}>
+    <AuthContext.Provider value={{ user, profile, loading, setProfile, refreshProfile: () => user && refreshProfile(user) }}>
       {!loading && children}
     </AuthContext.Provider>
   );

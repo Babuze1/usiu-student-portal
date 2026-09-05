@@ -109,7 +109,7 @@ export default function LoginPage() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="e.g. student@usiu.ac.ke"
+                placeholder="e.g. student@student.usiu.ac.ke"
                 required
                 className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm outline-none focus:border-usiu-navy focus:ring-1 focus:ring-usiu-navy"
               />

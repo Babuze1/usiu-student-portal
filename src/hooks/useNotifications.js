@@ -1,41 +1,79 @@
 import { useCallback, useEffect, useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../context/AuthContext";
+import { supabase } from "../supabase/client";
 
 export function useNotifications() {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const [permission, setPermission] = useState(Notification.permission);
-  const [token, setToken] = useState(null);
-  const [foregroundMsg, setForegroundMsg] = useState(null);
+
+  const { data: notifications = [], isLoading } = useQuery({
+    queryKey: ["notifications", user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("notifications")
+        .select("*")
+        .eq("student_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(20);
+
+      if (error) throw error;
+      return data ?? [];
+    },
+    enabled: !!user,
+  });
+
+  const unreadCount = notifications.filter((n) => !n.read).length;
+
+  const markReadMutation = useMutation({
+    mutationFn: async (notificationId) => {
+      const { error } = await supabase
+        .from("notifications")
+        .update({ read: true })
+        .eq("id", notificationId)
+        .eq("student_id", user.id);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries(["notifications", user?.id]);
+    },
+  });
+
+  const markAllReadMutation = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase
+        .from("notifications")
+        .update({ read: true })
+        .eq("student_id", user.id)
+        .eq("read", false);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries(["notifications", user?.id]);
+    },
+  });
 
   const requestPermission = useCallback(async () => {
     try {
       const result = await Notification.requestPermission();
       setPermission(result);
-      if (result !== "granted") return;
-      setToken("native-web-push");
+      return result;
     } catch (err) {
       console.error("Notification permission error:", err);
+      return "denied";
     }
   }, []);
 
-  useEffect(() => {
-    if (!user) return;
-    const timer = setTimeout(() => {
-      setForegroundMsg({
-        title: "USIU Portal",
-        body: "Welcome back!",
-        id: Date.now(),
-      });
-      setTimeout(() => setForegroundMsg(null), 5000);
-    }, 3000);
-    return () => clearTimeout(timer);
-  }, [user]);
-
   return {
+    notifications,
+    unreadCount,
+    isLoading,
     permission,
-    token,
-    foregroundMsg,
     requestPermission,
-    clearForegroundMsg: () => setForegroundMsg(null),
+    markRead: markReadMutation.mutate,
+    markAllRead: markAllReadMutation.mutate,
   };
 }

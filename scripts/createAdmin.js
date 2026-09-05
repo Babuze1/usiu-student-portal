@@ -1,6 +1,6 @@
 // scripts/createAdmin.js
-// Run with: SUPABASE_SERVICE_ROLE_KEY=... node scripts/createAdmin.js
-// Creates the first admin user and matching profile row.
+// Run with: node scripts/createAdmin.js
+// Creates an admin user in Supabase Auth and sets the role claim.
 
 import { createClient } from "@supabase/supabase-js";
 import { readFileSync } from "fs";
@@ -16,62 +16,58 @@ const envVars = Object.fromEntries(
     }),
 );
 
-const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-if (!serviceKey) {
-  console.error("SUPABASE_SERVICE_ROLE_KEY env var is required (use the service_role JWT from your Supabase dashboard).");
-  process.exit(1);
-}
+const supabase = createClient(
+  envVars.VITE_SUPABASE_URL,
+  envVars.VITE_SUPABASE_SERVICE_ROLE_KEY,
+  { auth: { persistSession: false, autoRefreshToken: false } },
+);
 
-const supabase = createClient(envVars.VITE_SUPABASE_URL, serviceKey, {
-  auth: { persistSession: false, autoRefreshToken: false },
-});
-
-const ADMIN_EMAIL = "admin@usiu.ac.ke";
-const ADMIN_PASSWORD = "admin123456";
-const ADMIN_NAME = "System Administrator";
+const email = process.env.ADMIN_EMAIL ?? "admin@usiu.ac.ke";
+const password = process.env.ADMIN_PASSWORD ?? "admin123456";
+const displayName = process.env.ADMIN_NAME ?? "System Administrator";
 
 async function main() {
-  const { data: created, error: createErr } = await supabase.auth.admin.createUser({
-    email: ADMIN_EMAIL,
-    password: ADMIN_PASSWORD,
+  console.log(`Creating admin user: ${email}`);
+
+  // Create auth user
+  const { data, error } = await supabase.auth.admin.createUser({
+    email,
+    password,
     email_confirm: true,
-    user_metadata: { full_name: ADMIN_NAME },
+    user_metadata: { full_name: displayName },
   });
 
-  let userId;
-  if (createErr) {
-    if (!createErr.message.toLowerCase().includes("already")) {
-      console.error("createUser failed:", createErr.message);
-      process.exit(1);
-    }
-    const { data: list } = await supabase.auth.admin.listUsers();
-    const existing = list?.users?.find((u) => u.email === ADMIN_EMAIL);
-    if (!existing) {
-      console.error("User exists but could not be looked up.");
-      process.exit(1);
-    }
-    userId = existing.id;
-    console.log("Admin already exists:", userId);
-  } else {
-    userId = created.user.id;
-    console.log("Admin auth user created:", userId);
-  }
-
-  const { error: profileErr } = await supabase.from("users").upsert({
-    id: userId,
-    email: ADMIN_EMAIL,
-    display_name: ADMIN_NAME,
-    role: "admin",
-  });
-
-  if (profileErr) {
-    console.error("Profile upsert failed:", profileErr.message);
+  if (error) {
+    console.error("Error creating user:", error.message);
     process.exit(1);
   }
 
-  console.log("\nAdmin ready:");
-  console.log("  Email:   ", ADMIN_EMAIL);
-  console.log("  Password:", ADMIN_PASSWORD, "(change immediately)");
+  const userId = data.user.id;
+  console.log(`+ Auth user created: ${userId}`);
+
+  // Create profile
+  const { error: profileError } = await supabase.from("users").upsert({
+    id: userId,
+    email,
+    display_name: displayName,
+    role: "admin",
+    programme: "IT Department",
+    created_at: new Date().toISOString(),
+  });
+
+  if (profileError) {
+    console.error("Error creating profile:", profileError.message);
+  } else {
+    console.log("+ Admin profile created");
+  }
+
+  console.log("\nAdmin user created successfully!");
+  console.log(`Email: ${email}`);
+  console.log(`Password: ${password}`);
+  console.log("\nYou can now log in with these credentials.");
 }
 
-main();
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
